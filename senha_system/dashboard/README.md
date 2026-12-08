@@ -1,6 +1,6 @@
-# 📊 Painel Administrativo Personalizado & BI — Faculdade ISCON
+# Painel Administrativo ISCON — Dashboard
 
-O **Painel Administrativo ISCON** é um dashboard executivo e operacional moderno, de nível de produção, desenvolvido para transformar dados operacionais do Sistema de Guichê e Filas em inteligência gerencial e tomada de decisão estratégica para a **Faculdade ISCON**.
+O módulo Dashboard reúne páginas administrativas e endpoints JSON para exibir métricas do Sistema de Guichê. Este documento descreve rotas e serviços encontrados no código; não representa certificação de produção nem garante qualidade estatística além das regras indicadas.
 
 ---
 
@@ -26,7 +26,7 @@ senha_system/
 │   │   ├── dashboard_views.py          # Renderização das páginas HTML (Visão Geral, Atendimentos, etc.)
 │   │   └── api_views.py                # Endpoints JSON assíncronos (AJAX/Fetch API para atualização sem reload)
 │   ├── urls.py                         # Rotas do painel (/dashboard/...)
-│   └── tests/                          # Suíte de testes automatizados com cobertura completa
+│   └── tests/                          # Testes automatizados existentes
 ├── frontend/static/dashboard/
 │   ├── css/dashboard.css               # Design System profissional (Tabler/Sneat, Dark/Light mode)
 │   └── js/dashboard.js                 # Engine do tema, Chart.js dinâmico, Live Polling e Fetch API
@@ -47,12 +47,12 @@ senha_system/
 | :--- | :--- | :--- | :--- |
 | **Senhas Emitidas** | `filas.models.Senha` | `COUNT(id)` com filtro `criada_em__range` | Comparado com período anterior de mesma duração. |
 | **Atendimentos Realizados** | `atendimentos.models.Atendimento` | `COUNT(id)` com filtro `fim__isnull=False` e `fim__range` | Considera atendimentos concluídos no período. |
-| **Em Atendimento Agora** | `atendimentos.models.Atendimento` e `filas.models.Senha` | `MAX(Atendimento.objects.filter(fim__isnull=True).count(), Senha.objects.filter(status='atendimento').count())` | Indicador instantâneo em tempo real. |
+| **Em Atendimento Agora** | `atendimentos.models.Atendimento` e `filas.models.Senha` | `MAX(Atendimento.objects.filter(fim__isnull=True).count(), Senha.objects.filter(status='atendimento').count())` | Snapshot no momento da consulta. O máximo mascara divergência entre as fontes; não deve ser interpretado como contagem reconciliada. |
 | **Aguardando na Fila** | `filas.models.Senha` | `COUNT(id)` com filtro `status='espera'` | Fila de espera ao vivo para chamadas. |
-| **Senhas Canceladas** | `filas.models.Senha` | `COUNT(id)` com filtro `status='cancelado'` | No fluxo atual do sistema, os status oficiais são `espera`, `chamando`, `atendimento` e `finalizado`. O cálculo retorna 0 com nota de integridade técnica. |
+| **Senhas Canceladas** | Nenhuma fonte atual: `Senha.STATUS` não contém cancelado | Não há cálculo verificável | Não apresentar como indicador observado. Um zero seria enganoso. |
 | **Requisições da API** | `dashboard.models.ApiRequestLog` | `COUNT(id)` com filtro `criado_em__range` | Capturado via `ApiMonitoringMiddleware` em chamadas para `/api/...`. |
 | **Guichês Ativos** | `accounts.models.Guiche` | `COUNT(id)` com filtro `ativo=True` | Razão entre guichês disponíveis e total cadastrado. |
-| **Atendentes Ativos** | `atendimentos.models.Atendimento` e `auth.models.User` | Atendentes distintos com registros no período e operadores staff ativos | Evita contagens falsas. |
+| **Atendentes** | `atendimentos.models.Atendimento.atendente` (texto) | Distintos no período conforme serviço | Não é FK a `auth.User`; atividade no período não equivale a usuário ativo. |
 | **Tempo Médio de Atendimento** | `atendimentos.models.Atendimento` | $\frac{\sum (\text{fim} - \text{inicio})}{\text{Total com Amostra Válida}}$ | Conversão de timezone precisa (`America/Sao_Paulo`) combinando `fim.date()` com `inicio` (TimeField). Filtra durações entre 10s e 4h. |
 
 ---
@@ -109,12 +109,12 @@ senha_system/
 
 ---
 
-## 🧪 7. Testes Automatizados
+## 7. Testes automatizados
 
 A suíte de testes em `dashboard/tests/` cobre:
-1. `test_services.py`: Filtros de data, cálculo de tendência, agregações de KPIs, geração de gráficos, relatório de produtividade, telemetria de API e resiliência em banco de dados vazio.
-2. `test_views.py`: Bloqueio de anônimos, bloqueio de não-staff, autorização de staff, payloads JSON de APIs e paginação com filtros de histórico.
-3. `test_middleware.py`: Captura de requisições em `/api/` e descarte de rotas fora do escopo.
+1. `test_services.py`: validações e comportamentos específicos das métricas cobertos pelos casos existentes.
+2. `test_views.py`: permissões, respostas JSON e paginação cobertos pelos casos existentes.
+3. `test_middleware.py`: captura de requisições API e descarte de rotas fora do escopo.
 
 Para rodar todos os testes:
 ```bash
