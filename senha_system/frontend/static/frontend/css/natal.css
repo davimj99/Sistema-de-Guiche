@@ -35,6 +35,38 @@ main.container > .painel-atendimento {
   z-index: 2;
 }
 
+.mensagem-natal-painel {
+  position: relative;
+  display: flex;
+  min-height: 82px;
+  max-width: 960px;
+  margin: 18px auto 12px;
+  padding: 12px 24px 18px;
+  align-items: center;
+  justify-content: center;
+  color: #0d47a1;
+  font-family: 'Barlow', 'Montserrat', sans-serif;
+  font-size: clamp(1rem, 1.7vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 0 #fff, 0 2px 8px rgba(13,71,161,.12);
+  transition: opacity .45s ease, transform .45s ease;
+  pointer-events: none;
+}
+
+.mensagem-natal-painel::first-letter { color: #c62828; }
+.mensagem-natal-painel::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  width: clamp(44px, 8vw, 88px);
+  border-bottom: 2px solid #c9a143;
+  opacity: .85;
+}
+.mensagem-natal-painel.trocando { opacity: 0; transform: translateY(5px); }
+
 .neve-tv {
   position: absolute;
   inset: 0;
@@ -335,12 +367,15 @@ main.container > .painel-atendimento {
   .particulas-senha { display: none; }
   .mensagem-natal,
   .mensagem-natal.trocando { transition: none; opacity: 1; transform: none; }
+  .mensagem-natal-painel,
+  .mensagem-natal-painel.trocando { transition: none; opacity: 1; transform: none; }
   .mensagem-natal-totem,
   .mensagem-natal-totem.trocando { transition: none; opacity: 1; transform: none; }
 }
 
 @media (max-width: 600px) {
   .guirlanda-atendimento { top: -10px; height: 44px; }
+  .mensagem-natal-painel { min-height: 88px; margin-top: 12px; padding: 12px 14px 18px; font-size: 1rem; }
   .guirlanda { top: 8px; }
   .luzes-natalinas { height: 22px; }
   .canto-inferior { width: 30px; height: 30px; }
