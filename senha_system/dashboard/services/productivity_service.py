@@ -21,6 +21,7 @@ class ProductivityService:
         guiche_id: int = None,
         atendente: str = None,
         tipo_atendimento: str = None,
+        incluir_em_andamento: bool = False,
     ) -> dict:
         inicio_atual, fim_atual, inicio_ant, fim_ant, rotulo = calcular_intervalo_filtro(
             periodo, data_inicio, data_fim
@@ -28,6 +29,17 @@ class ProductivityService:
 
         qs_atual = Atendimento.objects.filter(fim__range=(inicio_atual, fim_atual))
         qs_ant = Atendimento.objects.filter(fim__range=(inicio_ant, fim_ant))
+        if incluir_em_andamento:
+            # Open records have no completion timestamp. For the live API,
+            # attribute them to the creation date of their associated ticket.
+            qs_atual = Atendimento.objects.filter(
+                Q(fim__range=(inicio_atual, fim_atual))
+                | Q(fim__isnull=True, senha__criada_em__range=(inicio_atual, fim_atual))
+            )
+            qs_ant = Atendimento.objects.filter(
+                Q(fim__range=(inicio_ant, fim_ant))
+                | Q(fim__isnull=True, senha__criada_em__range=(inicio_ant, fim_ant))
+            )
 
         if guiche_id:
             # Atendimento.guiche é um inteiro legado e pode estar nulo ou

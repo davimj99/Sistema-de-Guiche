@@ -22,13 +22,10 @@ class ApiMonitoringMiddleware(MiddlewareMixin):
             try:
                 duracao = (time.perf_counter() - request._api_start_time) * 1000.0  # ms
                 
-                # Prefer Django's resolved route: /resource/<int:pk>/ keeps
-                # dynamic IDs from fragmenting top-endpoint aggregates.
-                route = getattr(getattr(request, 'resolver_match', None), 'route', None)
-                endpoint = request.path
-                if route:
-                    endpoint = route if route.startswith('/api/') else f'/api/{route.lstrip("/")}'
-                endpoint = endpoint[:255]
+                # Record the public URL path as received by Django. The resolved
+                # route is relative to include() and may already contain the
+                # complete API prefix, so adding one here can duplicate it.
+                endpoint = request.path[:255]
                 metodo = request.method[:10]
                 status_code = response.status_code
 

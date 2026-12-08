@@ -1,5 +1,5 @@
 {% extends "dashboard/base_dashboard.html" %}
-{% load static %}
+{% load static dashboard_json %}
 
 {% block page_title %}Monitoramento da API REST{% endblock %}
 {% block page_subtitle %}Telemetria de tráfego, latência, métodos HTTP e integridade de endpoints — Faculdade ISCON{% endblock %}
@@ -229,9 +229,9 @@
 {% endblock %}
 
 {% block extra_js %}
-{{ metricas.grafico_dias|json_script:"api-chart-days-data" }}
-{{ metricas.grafico_horas|json_script:"api-chart-hours-data" }}
-{{ metricas.grafico_status|json_script:"api-chart-status-data" }}
+{% json_script_unicode metricas.grafico_dias "api-chart-days-data" %}
+{% json_script_unicode metricas.grafico_horas "api-chart-hours-data" %}
+{% json_script_unicode metricas.grafico_status "api-chart-status-data" %}
 <script>
     (() => {
         const parseData = (id) => JSON.parse(document.getElementById(id).textContent);

@@ -86,6 +86,7 @@ def productivity_api(request):
             guiche_id=guiche_id_int,
             atendente=atendente,
             tipo_atendimento=tipo_atendimento,
+            incluir_em_andamento=True,
         )
     except ValueError as exc:
         return JsonResponse({"status": "erro", "mensagem": str(exc)}, status=400)
