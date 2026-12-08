@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from . import views
 
 app_name = 'dashboard'
@@ -10,6 +10,7 @@ urlpatterns = [
     path('produtividade/', views.produtividade_view, name='produtividade'),
     path('api-monitor/', views.api_monitor_view, name='api_monitor'),
     path('historico/', views.historico_view, name='historico'),
+    path('ai-team/', include(('apps.ai_team.urls', 'ai_team'), namespace='ai_team')),
 
     # Endpoints JSON para atualização assíncrona dos Gráficos e Filtros
     path('api/kpis/', views.kpis_api, name='api_kpis'),

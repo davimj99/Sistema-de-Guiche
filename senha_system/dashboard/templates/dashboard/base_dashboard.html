@@ -69,6 +69,14 @@
                     <span>Produtividade</span>
                 </a>
 
+                <a href="{% url 'dashboard:ai_team:home' %}" class="nav-item {% if active_tab == 'ai_team' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 3a7 7 0 0 0-4 12.75V19h8v-3.25A7 7 0 0 0 12 3Z"></path>
+                        <path d="M9 22h6M9 16h6M12 3V1M4.9 5.9 3.5 4.5M19.1 5.9l1.4-1.4"></path>
+                    </svg>
+                    <span>AI Team ISCON</span>
+                </a>
+
                 <div class="menu-category">Técnico & Operacional</div>
 
                 <a href="{% url 'dashboard:api_monitor' %}" class="nav-item {% if active_tab == 'api_monitor' %}active{% endif %}">

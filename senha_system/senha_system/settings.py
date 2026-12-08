@@ -29,6 +29,10 @@ SECRET_KEY = config("DJANGO_SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DEBUG", default=False, cast=bool)
 
+# Provedor permanece vazio até decisão institucional e configuração por ambiente.
+AI_TEAM_LLM_PROVIDER = config("AI_TEAM_LLM_PROVIDER", default="")
+AI_TEAM_LLM_TIMEOUT_SECONDS = config("AI_TEAM_LLM_TIMEOUT_SECONDS", default=20, cast=int)
+
 
 
 ALLOWED_HOSTS = config("ALLOWED_HOSTS",default="localhost,127.0.0.1",
@@ -62,6 +66,7 @@ INSTALLED_APPS = [
     'api',
     'wifi',
     'dashboard.apps.DashboardConfig',
+    'apps.ai_team.apps.AiTeamConfig',
 
 ]
 
