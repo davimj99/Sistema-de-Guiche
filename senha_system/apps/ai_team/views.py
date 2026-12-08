@@ -5,24 +5,32 @@ from django.http import JsonResponse
 from django.conf import settings
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from dashboard.permissions import admin_dashboard_required
 from .orchestration import AGENTS, OrchestrationError, orchestrate
+from .providers import get_provider
 
 logger = logging.getLogger(__name__)
 MAX_MESSAGE_LENGTH = 2000
 
 
 @admin_dashboard_required
+@ensure_csrf_cookie
 def chat_page(request):
-    available = bool(getattr(settings, "AI_TEAM_LLM_PROVIDER", ""))
+    available = False
+    if getattr(settings, "AI_TEAM_LLM_PROVIDER", ""):
+        try:
+            available = get_provider().check_available()
+        except Exception:
+            available = False
     agents = [{"key": agent.key, "label": agent.label, "specialty": specialty,
                "description": description, "status": "Configurado" if available else "Aguardando provedor"}
               for agent, specialty, description in [
-                  (AGENTS["analytics"], "Indicadores operacionais", "Explora métricas agregadas do Dashboard."),
-                  (AGENTS["data"], "Fontes e disponibilidade", "Explica quais dados estão disponíveis e seus limites."),
-                  (AGENTS["audit"], "Integridade e limitações", "Ajuda a interpretar consistência e cobertura dos dados."),
-                  (AGENTS["reports"], "Resumos gerenciais", "Organiza indicadores disponíveis em relatórios concisos."),
+                  (AGENTS["analytics"], "Coordenação e indicadores", "Encaminha perguntas e consolida respostas sem inventar fatos."),
+                  (AGENTS["data"], "Operação do guichê", "Analisa indicadores operacionais agregados."),
+                  (AGENTS["audit"], "Infraestrutura observável", "Interpreta apenas sinais técnicos disponíveis no contexto."),
+                  (AGENTS["reports"], "Coordenação", "Organiza delegação seletiva e consolida respostas verificadas."),
               ]]
     return render(request, "ai_team/chat.html", {"active_tab": "ai_team", "agents": agents,
                                                    "provider_available": available})

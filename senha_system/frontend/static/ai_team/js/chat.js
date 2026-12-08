@@ -7,9 +7,22 @@
     const historyList = document.getElementById('historyList');
     const agentCards = document.querySelectorAll('.agent-card');
     const agentSelection = document.getElementById('agentSelection');
+    const roomState = document.getElementById('roomState');
+    const activityLog = document.getElementById('activityLog');
     let selectedAgent = 'auto';
     const conversations = [{title: 'Conversa atual', html: messages.innerHTML}];
     let activeConversation = 0;
+
+    function setRoomState(state, message, agentKey) {
+        roomState.dataset.state = state;
+        roomState.textContent = message;
+        if (agentKey) document.querySelectorAll('.room-station').forEach(node => node.classList.toggle('active', node.dataset.roomAgent === agentKey));
+        const item = document.createElement('li');
+        item.dataset.state = state;
+        item.textContent = message;
+        activityLog.appendChild(item);
+        while (activityLog.children.length > 8) activityLog.firstElementChild.remove();
+    }
 
     function saveConversation() {
         conversations[activeConversation].html = messages.innerHTML;
@@ -77,6 +90,12 @@
         const source = document.createElement('small');
         source.textContent = 'Fonte: ' + payload.source;
         body.append(meta, answer, source);
+        (payload.individual_answers || []).forEach(item => {
+            const detail = document.createElement('p');
+            detail.className = 'individual-answer';
+            detail.textContent = item.agent_label + ': ' + item.answer;
+            body.appendChild(detail);
+        });
         article.append(avatar, body);
         messages.appendChild(article);
         if (payload.limitations && payload.limitations.length) {
@@ -92,6 +111,8 @@
         const question = text.trim();
         if (!question) return;
         addUserMessage(question);
+        setRoomState('recebendo', 'Recebendo solicitação');
+        setRoomState('aguardando', 'Aguardando Ollama');
         input.value = '';
         sendButton.disabled = true;
         sendButton.querySelector('span').textContent = 'Enviando…';
@@ -105,10 +126,19 @@
             });
             const payload = await response.json();
             if (!response.ok) throw new Error(payload.mensagem || 'Não foi possível processar a pergunta agora.');
+            (payload.events || []).forEach(event => {
+                const matched = (payload.individual_answers || []).find(item => event.message.includes(item.agent_label));
+                const key = matched ? matched.agent : payload.agent;
+                setRoomState(event.state, event.message, key);
+            });
             addAssistantAnswer(payload);
         } catch (error) {
+            setRoomState('erro', error.message);
             addError(error.message || 'Falha de conexão. Tente novamente.');
         } finally {
+            if (roomState.dataset.state === 'concluido' || roomState.dataset.state === 'erro') {
+                document.querySelectorAll('.room-station').forEach(node => node.classList.remove('active'));
+            }
             sendButton.disabled = false;
             sendButton.querySelector('span').textContent = 'Enviar';
             input.focus();

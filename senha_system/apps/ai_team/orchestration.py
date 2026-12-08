@@ -28,24 +28,53 @@ def select_agent(question):
     return AGENTS["analytics"]
 
 
-def orchestrate(question, agent_key=None):
+def orchestrate(question, agent_key=None, on_event=None):
+    events = []
+    def emit(state, message):
+        event = {"state": state, "message": message}
+        events.append(event)
+        if on_event:
+            on_event(event)
     if agent_key is not None and agent_key not in AGENTS:
         raise OrchestrationError("O agente selecionado não existe.", "invalid_agent")
-    # Sem seleção manual, mantém a classificação existente do coordenador.
-    agent = AGENTS[agent_key] if agent_key else select_agent(question)
     try:
+        emit("analisando", "Preparando contexto autorizado")
         provider = get_provider()
         context = build_analytics_context()
-        answer = agent.respond(provider=provider, question=question, context=context)
+        if agent_key:
+            agent = AGENTS[agent_key]
+            emit("processando", agent.label + " está processando")
+            answer = agent.respond(provider=provider, question=question, context=context)
+            individual = [{"agent": agent.key, "agent_label": agent.label, "answer": answer.strip()}]
+        else:
+            # Coordinator routes selectively. One shared model, one call at a time.
+            agent = select_agent(question)
+            emit("processando", agent.label + " está processando")
+            specialist_answer = agent.respond(provider=provider, question=question, context=context)
+            individual = [{"agent": agent.key, "agent_label": agent.label, "answer": specialist_answer.strip()}]
+            if agent.key == "analytics":
+                answer = specialist_answer
+            else:
+                coordinator = AGENTS["analytics"]
+                emit("processando", "Coordenador está consolidando a resposta")
+                answer = provider.generate(
+                    system_prompt="Você é o Coordenador AI Team ISCON. Consolide a resposta do especialista sem introduzir fatos. Seja conciso.",
+                    question="Pergunta original: " + question + "\nResposta do especialista (" + agent.label + "): " + specialist_answer,
+                    context=context,
+                )
+                individual.append({"agent": coordinator.key, "agent_label": "Coordenador AI Team", "answer": answer.strip()})
         if not isinstance(answer, str) or not answer.strip():
             raise OrchestrationError("O provedor retornou uma resposta inválida.", "invalid_provider_response")
         answer = answer.strip()[:8000]
     except ProviderUnavailable as exc:
         raise OrchestrationError(str(exc)) from exc
+    emit("concluido", "Resposta concluída")
     return {
         "answer": answer,
         "agent": agent.key,
         "agent_label": agent.label,
+        "individual_answers": individual,
+        "events": events,
         "period": context["periodo"],
         "source": context["fonte"],
         "limitations": context["limitacoes"],

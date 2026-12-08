@@ -32,6 +32,9 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 # Provedor permanece vazio até decisão institucional e configuração por ambiente.
 AI_TEAM_LLM_PROVIDER = config("AI_TEAM_LLM_PROVIDER", default="")
 AI_TEAM_LLM_TIMEOUT_SECONDS = config("AI_TEAM_LLM_TIMEOUT_SECONDS", default=20, cast=int)
+AI_TEAM_OLLAMA_URL = config("AI_TEAM_OLLAMA_URL", default="http://127.0.0.1:11434")
+AI_TEAM_OLLAMA_MODEL = config("AI_TEAM_OLLAMA_MODEL", default="qwen3:0.6b")
+AI_TEAM_OLLAMA_CONTEXT_TOKENS = config("AI_TEAM_OLLAMA_CONTEXT_TOKENS", default=2048, cast=int)
 
 
 

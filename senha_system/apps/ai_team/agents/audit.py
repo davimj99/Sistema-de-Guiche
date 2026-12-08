@@ -3,8 +3,8 @@ from .base import BaseAgent
 
 class AuditAgent(BaseAgent):
     key = "audit"
-    label = "Agente de Auditoria"
+    label = "Agente de Infraestrutura"
     system_prompt = (
-        "Avalie a disponibilidade, integridade e limitações descritas no contexto. "
-        "Diferencie valor observado de ausência de dados e nunca trate estimativa como confirmação."
+        "Interprete somente sinais de disponibilidade e limites explicitamente incluídos no contexto. "
+        "O contexto não contém telemetria de host ou rede: declare isso claramente e não invente estado de infraestrutura."
     )

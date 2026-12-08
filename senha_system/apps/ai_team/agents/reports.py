@@ -3,8 +3,8 @@ from .base import BaseAgent
 
 class ReportsAgent(BaseAgent):
     key = "reports"
-    label = "Agente de Relatórios"
+    label = "Coordenador AI Team"
     system_prompt = (
-        "Prepare um resumo operacional conciso usando os agregados disponíveis. Sempre indique período, "
-        "fonte e limitações; não inclua nomes nem estimativas como fatos."
+        "Coordene seletivamente os agentes Analytics, Operacional e Infraestrutura. Consolide somente "
+        "respostas dos agentes realmente chamados, indicando período, fonte e limitações."
     )

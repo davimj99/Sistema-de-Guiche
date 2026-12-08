@@ -38,8 +38,16 @@
         <header class="ai-chat-header">
             <div class="ai-orb" aria-hidden="true"><span>✦</span></div>
             <div><span class="ai-eyebrow">AI TEAM · ISCON</span><h2>Assistente operacional</h2><p>Analytics, dados, auditoria e relatórios</p></div>
-            <span class="ai-status {% if provider_available %}provider-ready{% endif %}"><i></i>{% if provider_available %}Provedor configurado{% else %}Provedor desabilitado{% endif %}</span>
+            <span class="ai-status {% if provider_available %}provider-ready{% endif %}"><i></i>{% if provider_available %}Ollama disponível{% else %}Ollama indisponível{% endif %}</span>
         </header>
+
+        <section class="ai-room" aria-label="Sala virtual do AI Team">
+            <div class="room-banner"><span>ESCRITÓRIO VIRTUAL</span><strong>Sala do AI Team</strong><span class="room-state" id="roomState" data-state="aguardando">Aguardando solicitação</span></div>
+            <div class="room-floor">
+                {% for agent in agents %}<div class="room-station" data-room-agent="{{ agent.key }}"><div class="room-character character-{{ forloop.counter }}"><i></i><b></b><em></em></div><div class="room-bubble" aria-live="polite">{{ agent.label }}</div><div class="room-desk"><span class="desk-screen"></span><span class="desk-keyboard"></span></div><strong>{{ agent.label }}</strong></div>{% endfor %}
+            </div>
+            <div class="room-activity"><strong>Atividades</strong><ol id="activityLog" aria-live="polite"><li data-state="aguardando">Aguardando solicitação</li></ol></div>
+        </section>
 
         {% if not provider_available %}<div class="ai-provider-notice" role="status">
             <strong>Provedor de IA desabilitado</strong>
