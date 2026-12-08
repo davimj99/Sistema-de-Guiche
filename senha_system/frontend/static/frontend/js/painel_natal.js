@@ -7,6 +7,7 @@
         "Feliz Natal!",
         "A ISCON deseja um excelente fim de ano!",
         "Que seu Natal seja repleto de paz e alegria!",
+        "Parabéns a toda equipe da Faculdade ISCON!",
         "A Faculdade ISCON deseja boas festas a todos!"
     ];
 
