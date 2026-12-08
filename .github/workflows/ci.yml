@@ -3,7 +3,7 @@ name: CI - Sistema de Guichê
 on:
   push:
     branches:
-      - release/**
+      - dev
   pull_request:
     branches:
       - main
