@@ -7,11 +7,32 @@
 }
 
 .decoracao-atendimento {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
+  position: relative;
+  z-index: 1;
+  height: 0;
   overflow: visible;
   pointer-events: none;
+}
+
+/* Reuses the TV illustration; the heading and controls stay above the art. */
+.guirlanda-atendimento {
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  left: 50%;
+  width: min(100%, 1600px);
+  height: clamp(48px, 6vw, 78px);
+  object-fit: fill;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+main.container > .titulo-painel-atendimento,
+main.container > .painel-box,
+main.container > hr,
+main.container > .painel-atendimento {
+  position: relative;
+  z-index: 2;
 }
 
 .neve-tv {
@@ -319,6 +340,7 @@
 }
 
 @media (max-width: 600px) {
+  .guirlanda-atendimento { top: -10px; height: 44px; }
   .guirlanda { top: 8px; }
   .luzes-natalinas { height: 22px; }
   .canto-inferior { width: 30px; height: 30px; }
