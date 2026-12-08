@@ -105,10 +105,10 @@ class AnalyticsContextTests(TestCase):
 
 class AiTeamViewsTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="manager", password="pass", is_staff=True)
+        self.user = get_user_model().objects.create_superuser(username="manager", password="pass", email="manager@example.com")
         self.client = Client()
 
-    def test_page_requires_staff(self):
+    def test_page_requires_superuser(self):
         anonymous = self.client.get(reverse("dashboard:ai_team:home"))
         self.assertEqual(anonymous.status_code, 302)
         self.client.force_login(self.user)
@@ -125,11 +125,13 @@ class AiTeamViewsTests(TestCase):
         self.assertContains(response, "Ollama indisponível")
         provider_factory.return_value.check_available.assert_called_once_with()
 
-    def test_non_staff_is_denied(self):
-        user = get_user_model().objects.create_user(username="student", password="pass")
+    def test_staff_without_superuser_is_denied_on_page_and_api(self):
+        user = get_user_model().objects.create_user(username="staff", password="pass", is_staff=True)
         self.client.force_login(user)
-        response = self.client.get(reverse("dashboard:ai_team:home"))
-        self.assertEqual(response.status_code, 302)
+        page = self.client.get(reverse("dashboard:ai_team:home"))
+        api = self.client.post(reverse("dashboard:ai_team:chat_api"), data=json.dumps({"message": "Resumo"}), content_type="application/json")
+        self.assertEqual(page.status_code, 403)
+        self.assertEqual(api.status_code, 403)
 
     def test_message_validation(self):
         self.client.force_login(self.user)

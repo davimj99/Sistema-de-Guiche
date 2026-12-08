@@ -1,13 +1,13 @@
 import json
 import logging
+from functools import wraps
 
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.conf import settings
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from dashboard.permissions import admin_dashboard_required
 from .orchestration import AGENTS, OrchestrationError, orchestrate
 from .providers import get_provider
 
@@ -15,7 +15,18 @@ logger = logging.getLogger(__name__)
 MAX_MESSAGE_LENGTH = 2000
 
 
-@admin_dashboard_required
+def superuser_required(view):
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect(settings.LOGIN_URL)
+        if not request.user.is_superuser:
+            return HttpResponseForbidden("Acesso restrito ao superusuário.")
+        return view(request, *args, **kwargs)
+    return wrapped
+
+
+@superuser_required
 @ensure_csrf_cookie
 def chat_page(request):
     available = False
@@ -36,7 +47,7 @@ def chat_page(request):
                                                    "provider_available": available})
 
 
-@admin_dashboard_required
+@superuser_required
 @require_POST
 def chat_api(request):
     if request.content_type != "application/json":
