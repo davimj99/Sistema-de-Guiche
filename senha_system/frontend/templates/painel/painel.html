@@ -3,7 +3,17 @@
 
 {% block title %}Painel de Atendimento{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/natal.css' %}">
+{% endblock %}
+
 {% block content %}
+
+<div class="decoracao-atendimento" aria-hidden="true">
+    <div class="luzes-natalinas"></div>
+    <div class="guirlanda guirlanda-esquerda"></div>
+    <div class="guirlanda guirlanda-direita"></div>
+</div>
 
 <link rel="stylesheet"href="{% static 'frontend/css/chatbot.css' %}">
 

@@ -1,0 +1,171 @@
+/* Camadas de decoração: independentes do conteúdo e transparentes a interações. */
+.efeitos-tv,
+.decoracao-atendimento {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.neve-tv {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: .32;
+}
+
+.neve-tv::before,
+.neve-tv::after {
+  content: "";
+  position: absolute;
+  inset: -100vh 0 0;
+  will-change: transform;
+  background-repeat: repeat;
+  animation: neve-caindo linear infinite;
+}
+
+.neve-tv::before {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,.95) 98%, transparent),
+    radial-gradient(2px 2px at 90px 110px, rgba(255,255,255,.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 150px 70px, rgba(255,255,255,.9) 98%, transparent);
+  background-size: 190px 190px;
+  animation-duration: 24s;
+}
+
+.neve-tv::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 35px 55px, rgba(255,255,255,.85) 98%, transparent),
+    radial-gradient(2px 2px at 125px 135px, rgba(255,255,255,.75) 98%, transparent);
+  background-size: 260px 260px;
+  animation-duration: 34s;
+  animation-delay: -12s;
+}
+
+@keyframes neve-caindo {
+  from { transform: translate3d(0, -8vh, 0); }
+  to { transform: translate3d(0, 108vh, 0); }
+}
+
+.luzes-natalinas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  opacity: .92;
+  background-image:
+    radial-gradient(circle, #d32f2f 0 4px, transparent 5px),
+    radial-gradient(circle, #2e8b57 0 4px, transparent 5px),
+    radial-gradient(circle, #f2c14e 0 4px, transparent 5px),
+    radial-gradient(circle, #fff 0 4px, transparent 5px),
+    linear-gradient(180deg, transparent 0 7px, rgba(25,75,50,.8) 8px 10px, transparent 11px);
+  background-size: 88px 24px, 88px 24px, 88px 24px, 88px 24px, 100% 18px;
+  background-position: 0 3px, 22px 8px, 44px 3px, 66px 8px, 0 0;
+  background-repeat: repeat-x;
+  animation: brilho-luzes 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes brilho-luzes {
+  from { opacity: .66; filter: brightness(.88); }
+  to { opacity: 1; filter: brightness(1.18); }
+}
+
+.guirlanda {
+  position: absolute;
+  top: 22px;
+  width: clamp(54px, 8vw, 106px);
+  height: clamp(44px, 7vw, 84px);
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath d='M4 8Q32 15 49 39T111 81' fill='none' stroke='%231d633e' stroke-width='9' stroke-linecap='round'/%3E%3Cg fill='%232e8b57'%3E%3Cellipse cx='19' cy='15' rx='7' ry='3' transform='rotate(28 19 15)'/%3E%3Cellipse cx='32' cy='21' rx='7' ry='3' transform='rotate(-25 32 21)'/%3E%3Cellipse cx='43' cy='30' rx='7' ry='3' transform='rotate(28 43 30)'/%3E%3Cellipse cx='55' cy='41' rx='7' ry='3' transform='rotate(-25 55 41)'/%3E%3Cellipse cx='69' cy='51' rx='7' ry='3' transform='rotate(28 69 51)'/%3E%3Cellipse cx='83' cy='62' rx='7' ry='3' transform='rotate(-25 83 62)'/%3E%3Cellipse cx='96' cy='72' rx='7' ry='3' transform='rotate(28 96 72)'/%3E%3C/g%3E%3Cg fill='%23d32f2f'%3E%3Ccircle cx='27' cy='35' r='4'/%3E%3Ccircle cx='77' cy='37' r='4'/%3E%3Ccircle cx='101' cy='56' r='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.guirlanda-esquerda { left: 0; }
+.guirlanda-direita { right: 0; transform: scaleX(-1); }
+
+.canto-inferior {
+  position: absolute;
+  bottom: 4px;
+  width: 42px;
+  height: 42px;
+  opacity: .8;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 55Q14 30 34 16' fill='none' stroke='%231d633e' stroke-width='5' stroke-linecap='round'/%3E%3Cellipse cx='18' cy='39' rx='10' ry='4' fill='%232e8b57' transform='rotate(-35 18 39)'/%3E%3Cellipse cx='29' cy='27' rx='10' ry='4' fill='%232e8b57' transform='rotate(35 29 27)'/%3E%3Ccircle cx='43' cy='39' r='7' fill='%23d32f2f'/%3E%3Ccircle cx='52' cy='49' r='5' fill='%23f2c14e'/%3E%3C/svg%3E");
+}
+
+.canto-inferior-esquerdo { left: 4px; }
+.canto-inferior-direito { right: 4px; transform: scaleX(-1); }
+
+.container-senha { position: relative; }
+.container-senha > #senha-atual { z-index: 2; }
+
+.particulas-senha {
+  position: absolute;
+  z-index: 1;
+  top: 22%;
+  left: 50%;
+  width: min(90%, 760px);
+  height: 62%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.particulas-senha::before,
+.particulas-senha::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-repeat: no-repeat;
+}
+
+.particulas-senha::before {
+  background-image:
+    radial-gradient(circle, #f2c14e 0 3px, transparent 4px),
+    radial-gradient(circle, #fff0ad 0 2px, transparent 3px),
+    radial-gradient(circle, #d9a928 0 3px, transparent 4px),
+    radial-gradient(circle, #f2c14e 0 2px, transparent 3px),
+    radial-gradient(circle, #fff0ad 0 3px, transparent 4px);
+  background-position: 8% 48%, 25% 10%, 76% 18%, 94% 55%, 55% 92%;
+  background-size: 12px 12px, 9px 9px, 11px 11px, 8px 8px, 10px 10px;
+}
+
+.particulas-senha::after {
+  background-image:
+    radial-gradient(circle, #f2c14e 0 2px, transparent 3px),
+    radial-gradient(circle, #fff0ad 0 3px, transparent 4px),
+    radial-gradient(circle, #d9a928 0 2px, transparent 3px),
+    radial-gradient(circle, #f2c14e 0 3px, transparent 4px);
+  background-position: 16% 80%, 38% 0, 68% 98%, 88% 12%;
+  background-size: 8px 8px, 10px 10px, 9px 9px, 11px 11px;
+}
+
+.particulas-senha.ativo { opacity: 1; }
+.particulas-senha.ativo::before { animation: particulas-brilho .9s ease-out both; }
+.particulas-senha.ativo::after { animation: particulas-brilho .75s .08s ease-out both reverse; }
+
+@keyframes particulas-brilho {
+  0% { opacity: 0; transform: scale(.55) rotate(-8deg); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.12) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neve-tv::before,
+  .neve-tv::after,
+  .luzes-natalinas,
+  .particulas-senha::before,
+  .particulas-senha::after {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .neve-tv { opacity: .14; }
+  .particulas-senha { display: none; }
+}
+
+@media (max-width: 600px) {
+  .guirlanda { top: 8px; }
+  .luzes-natalinas { height: 22px; }
+  .canto-inferior { width: 30px; height: 30px; }
+}

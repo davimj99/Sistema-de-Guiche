@@ -87,6 +87,13 @@ async function atualizarPainel() {
 
                 ultimaChamada = chamadaAtual;
 
+                const brilhosEl = document.getElementById("brilhos-chamada");
+                if (brilhosEl) {
+                    brilhosEl.classList.remove("ativo");
+                    void brilhosEl.offsetWidth;
+                    brilhosEl.classList.add("ativo");
+                }
+
                 falarSenha(senha, guiche);
             }
         }

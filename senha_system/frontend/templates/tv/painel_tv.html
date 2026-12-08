@@ -3,6 +3,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'frontend/css/filas.css' %}">
+<link rel="stylesheet" href="{% static 'frontend/css/natal.css' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
@@ -39,6 +40,7 @@
         <div class="container-senha">
             <h2 id="senha-atual">Aguardando...</h2>
             <h3 id="guiche-atual"></h3>
+            <span id="brilhos-chamada" class="particulas-senha" aria-hidden="true"></span>
         </div>
 
         <!-- LISTAS LATERAIS -->
@@ -56,6 +58,15 @@
 
         </div>
 
+    </div>
+
+    <div class="efeitos-tv" aria-hidden="true">
+        <div class="neve-tv"></div>
+        <div class="luzes-natalinas"></div>
+        <div class="guirlanda guirlanda-esquerda"></div>
+        <div class="guirlanda guirlanda-direita"></div>
+        <div class="canto-inferior canto-inferior-esquerdo"></div>
+        <div class="canto-inferior canto-inferior-direito"></div>
     </div>
 
 </div>
