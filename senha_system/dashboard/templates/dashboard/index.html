@@ -65,7 +65,7 @@
         <div class="kpi-value" id="kpiAndamentoVal">{{ kpis.em_andamento.total }}</div>
         <div class="kpi-card-footer">
             <span class="trend-badge" style="background: rgba(111,66,193,0.15); color: var(--iscon-purple);">
-                ● Ao Vivo nos Guichês
+                ● Snapshot global atual; independe dos filtros de período e guichê
             </span>
         </div>
     </div>
@@ -84,7 +84,7 @@
         <div class="kpi-value" id="kpiEsperaVal">{{ kpis.aguardando_espera.total }}</div>
         <div class="kpi-card-footer">
             <span class="trend-badge" style="background: rgba(255,193,7,0.2); color: #b45309;">
-                ● Fila de Espera Atual
+                ● Snapshot global atual; independe dos filtros de período e guichê
             </span>
         </div>
     </div>
@@ -175,7 +175,7 @@
                 </svg>
             </div>
         </div>
-        <div class="kpi-value" id="kpiCanceladasVal">{{ kpis.senhas_canceladas.total }}</div>
+        <div class="kpi-value" id="kpiCanceladasVal">{% if kpis.senhas_canceladas.total == None %}N/D{% else %}{{ kpis.senhas_canceladas.total }}{% endif %}</div>
         <div class="kpi-card-footer">
             <span class="trend-subtext">{{ kpis.senhas_canceladas.nota }}</span>
         </div>

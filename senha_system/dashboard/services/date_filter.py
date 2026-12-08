@@ -28,7 +28,6 @@ def calcular_intervalo_filtro(
     agora = timezone.localtime()
 
     periodo = (periodo or "7d").lower().strip()
-
     if periodo == "hoje":
         inicio_atual_date = hoje
         fim_atual_date = hoje
@@ -102,7 +101,7 @@ def calcular_intervalo_filtro(
         fim_ant_date = inicio_atual_date - datetime.timedelta(days=1)
         rotulo = f"{inicio_atual_date.strftime('%d/%m/%Y')} até {fim_atual_date.strftime('%d/%m/%Y')}"
 
-    else:  # Padrão: 7d (Últimos 7 dias)
+    else:  # Padrão: 7d (Últimos 7 dias), compatível com as páginas HTML existentes
         inicio_atual_date = hoje - datetime.timedelta(days=6)
         fim_atual_date = hoje
         duracao = (fim_atual_date - inicio_atual_date).days + 1
@@ -126,7 +125,11 @@ def calcular_variacao_percentual(atual: float, anterior: float) -> Dict[str, Any
     if anterior == 0:
         if atual == 0:
             return {"percentual": 0.0, "tendencia": "neutro", "texto": "0% vs período anterior"}
-        return {"percentual": 100.0, "tendencia": "alta", "texto": "+100% vs período anterior"}
+        return {
+            "percentual": None,
+            "tendencia": "neutro",
+            "texto": "Sem comparação: período anterior sem registros",
+        }
     
     variacao = ((atual - anterior) / anterior) * 100.0
     tendencia = "alta" if variacao > 0 else ("baixa" if variacao < 0 else "neutro")

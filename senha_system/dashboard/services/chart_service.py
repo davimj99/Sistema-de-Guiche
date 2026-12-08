@@ -1,8 +1,6 @@
 import datetime
-from collections import defaultdict
 from django.db.models import Count
-from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
-from django.utils import timezone
+from django.db.models.functions import ExtractHour, TruncDate, TruncWeek, TruncMonth
 
 from filas.models import Senha
 from atendimentos.models import Atendimento
@@ -310,19 +308,23 @@ class ChartService:
         """
         Calcula a concentração de atendimentos por faixa horária do dia (das 07:00 às 22:00).
         """
-        # Consulta os horários de início ou fim
-        atendimentos = qs_atend.only('inicio', 'fim')
-        contagem_horas = defaultdict(int)
-
-        for at in atendimentos:
-            hora = None
-            if at.inicio:
-                hora = at.inicio.hour
-            elif at.fim:
-                hora = timezone.localtime(at.fim).hour
-            
-            if hora is not None:
-                contagem_horas[hora] += 1
+        # Aggregate at the database; `inicio` is a TimeField without a date.
+        inicio_por_hora = dict(
+            qs_atend.exclude(inicio__isnull=True)
+            .annotate(hora=ExtractHour('inicio'))
+            .values('hora').annotate(total=Count('id'))
+            .values_list('hora', 'total')
+        )
+        fim_por_hora = dict(
+            qs_atend.filter(inicio__isnull=True, fim__isnull=False)
+            .annotate(hora=ExtractHour('fim'))
+            .values('hora').annotate(total=Count('id'))
+            .values_list('hora', 'total')
+        )
+        contagem_horas = {
+            hora: inicio_por_hora.get(hora, 0) + fim_por_hora.get(hora, 0)
+            for hora in range(24)
+        }
 
         # Gera faixas horárias fixas de interesse acadêmico (7h às 22h)
         horas = list(range(7, 23))

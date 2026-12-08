@@ -120,6 +120,46 @@ Para rodar todos os testes:
 ```bash
 python manage.py test dashboard
 ```
+
+## Implementação analítica atualizada
+
+Os endpoints JSON existentes são a interface da primeira versão; nenhum endpoint
+de ação ou rota AI foi adicionado. KPIs, séries temporais, distribuição por tipo,
+guichê e atendente, horários e monitoramento usam as fontes documentadas acima.
+Os agrupamentos de horário e as contagens são feitos no ORM; a duração média
+continua sendo uma aproximação porque `Atendimento.inicio` não contém data. O
+cálculo percorre resultados em lotes e acumula soma/contagem sem reter a lista
+de durações. A produtividade calcula médias por atendente e guichê em leituras
+agrupadas, sem uma consulta individual por nome. A fórmula continua aproximada
+devido à ausência da data real de início.
+
+Os endpoints JSON aceitam somente `GET`, exigem sessão autenticada com
+`is_staff` ou `is_superuser`, rejeitam períodos/filtros desconhecidos com HTTP
+400 e limitam períodos personalizados a 366 dias. Erros inesperados retornam
+mensagem genérica e são registrados no log da aplicação. `guiche_id` é filtro
+global, não uma fronteira de autorização.
+
+Cancelamentos permanecem indisponíveis: o cartão exibe `N/D`, pois `Senha.STATUS`
+não define esse estado. A telemetria não grava IP em novas linhas e a tela de
+histórico não exibe IP legado. A fila de espera e atendimentos em andamento são
+snapshots globais atuais, independentes dos filtros históricos; a reconciliação
+de atendimentos em andamento continua usando o maior dos dois contadores.
+Tempo médio sem amostras válidas é `N/D`; variação percentual sem registros no
+período comparativo não fabrica um crescimento de 100%.
+
+Pontos pendentes: política institucional de retenção de `ApiRequestLog` (não há
+expurgo automático; escolher entre retenção integral, arquivamento ou purga
+aprovada); definição de limites de requisições no proxy após benchmark. A
+telemetria faz uma gravação síncrona por chamada `/api/`, acrescentando custo de
+escrita ao caminho da requisição. CORS é permissivo por padrão apenas com
+`DEBUG=True`; cookies de sessão e CSRF usam `Secure` por padrão fora do modo de
+debug. `SECURE_SSL_REDIRECT` depende de confirmação de TLS no proxy. Throttles do
+DRF não se aplicam a estas views Django. EXPLAIN, latência e capacidade em
+PostgreSQL ainda não foram medidos; SQLite é usado apenas na suíte local.
+
+Outros pontos pendentes: data real de início do atendimento; normalização/relacionamento
+de atendente e guichê; status oficial de cancelamento; definição institucional de
+escopo por unidade/guichê e supressão de grupos pequenos.
 # Métricas gerenciais
 
 Os gráficos de atendimentos usam `Atendimento.fim` como data de referência e

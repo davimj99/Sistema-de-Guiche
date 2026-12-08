@@ -68,7 +68,7 @@ class ApiMonitoringService:
         # Histórico recente (últimas 25 requisições)
         ultimas_requisicoes = list(
             qs.order_by('-criado_em')[:25].values(
-                'id', 'endpoint', 'metodo', 'status_code', 'tempo_resposta_ms', 'ip_origem', 'criado_em'
+                'id', 'endpoint', 'metodo', 'status_code', 'tempo_resposta_ms', 'criado_em'
             )
         )
 

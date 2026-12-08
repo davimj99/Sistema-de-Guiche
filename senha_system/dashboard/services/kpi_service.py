@@ -96,9 +96,7 @@ class KpiService:
         # 4. Total de Senhas Aguardando Atendimento (instantâneo na fila)
         senhas_aguardando = Senha.objects.filter(status="espera").count()
 
-        # 5. Total de Senhas Canceladas
-        # Nota técnica: o sistema ISCON atualmente utiliza status 'espera', 'chamando', 'atendimento', 'finalizado'
-        senhas_canceladas = Senha.objects.filter(status="cancelado").count()
+        # O model não define status de cancelamento; null comunica indisponibilidade.
 
         # 6. Total de Requisições da API REST
         qs_api_atual = ApiRequestLog.objects.filter(criado_em__range=(inicio_atual, fim_atual))
@@ -147,18 +145,22 @@ class KpiService:
                 "em_andamento": {
                     "total": total_em_andamento,
                     "status": "ao_vivo",
+                    "escopo": "global",
+                    "descricao": "Snapshot global; não respeita os filtros históricos selecionados.",
                     "icone": "clock",
                     "titulo": "Em Atendimento Agora"
                 },
                 "aguardando_espera": {
                     "total": senhas_aguardando,
                     "status": "ao_vivo",
+                    "escopo": "global",
+                    "descricao": "Snapshot global; não respeita os filtros históricos selecionados.",
                     "icone": "users",
                     "titulo": "Aguardando na Fila"
                 },
                 "senhas_canceladas": {
-                    "total": senhas_canceladas,
-                    "nota": "O fluxo atual não define um status oficial de cancelamento.",
+                    "total": None,
+                    "nota": "Não disponível: o sistema não registra cancelamentos.",
                     "icone": "x-circle",
                     "titulo": "Senhas Canceladas"
                 },
@@ -202,9 +204,10 @@ class KpiService:
             inicio__isnull=False
         ).only("inicio", "fim")
 
-        duracoes_segundos = []
+        soma_segundos = 0.0
+        amostras = 0
         tz_local = timezone.get_current_timezone()
-        for at in atendimentos_completos:
+        for at in atendimentos_completos.iterator(chunk_size=2000):
             try:
                 # Converte fim para o timezone local do projeto (America/Sao_Paulo)
                 fim_local = timezone.localtime(at.fim)
@@ -214,24 +217,53 @@ class KpiService:
                 segundos = (fim_local - dt_inicio).total_seconds()
                 # Considera apenas atendimentos com duração coerente (entre 10s e 4h)
                 if 10 <= segundos <= 14400:
-                    duracoes_segundos.append(segundos)
+                    soma_segundos += segundos
+                    amostras += 1
             except Exception:
                 continue
 
-        if not duracoes_segundos:
-            return {
-                "segundos": 0,
-                "minutos": 0.0,
-                "formatado": "00m 00s",
-                "amostras": 0
-            }
+        return cls._formatar_media_duracao(soma_segundos, amostras)
 
-        media_seg = sum(duracoes_segundos) / len(duracoes_segundos)
+    @classmethod
+    def calcular_tempos_medios_por_grupo(cls, queryset_atendimentos, campo_grupo) -> dict:
+        """Calcula as mesmas médias em uma única leitura, agrupando em memória O(grupos)."""
+        campos = (campo_grupo, "inicio", "fim")
+        acumulados = {}
+        tz_local = timezone.get_current_timezone()
+        linhas = (
+            queryset_atendimentos.filter(fim__isnull=False, inicio__isnull=False)
+            .values_list(*campos)
+            .iterator(chunk_size=2000)
+        )
+        for linha in linhas:
+            grupo, inicio, fim = linha
+            acumulados.setdefault(grupo, (0.0, 0))
+            try:
+                fim_local = timezone.localtime(fim)
+                dt_inicio = datetime.combine(fim_local.date(), inicio)
+                dt_inicio = timezone.make_aware(dt_inicio, tz_local)
+                segundos = (fim_local - dt_inicio).total_seconds()
+                if 10 <= segundos <= 14400:
+                    soma, amostras = acumulados.get(grupo, (0.0, 0))
+                    acumulados[grupo] = (soma + segundos, amostras + 1)
+            except Exception:
+                continue
+
+        return {
+            grupo: cls._formatar_media_duracao(soma, amostras)
+            for grupo, (soma, amostras) in acumulados.items()
+        }
+
+    @staticmethod
+    def _formatar_media_duracao(soma_segundos, amostras):
+        if not amostras:
+            return {"segundos": None, "minutos": None, "formatado": "N/D", "amostras": 0}
+        media_seg = soma_segundos / amostras
         minutos = int(media_seg // 60)
         segundos = int(media_seg % 60)
         return {
             "segundos": round(media_seg, 1),
             "minutos": round(media_seg / 60, 1),
             "formatado": f"{minutos:02d}m {segundos:02d}s",
-            "amostras": len(duracoes_segundos)
+            "amostras": amostras,
         }

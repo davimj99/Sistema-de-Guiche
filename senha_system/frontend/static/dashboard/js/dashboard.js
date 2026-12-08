@@ -367,7 +367,9 @@
 
     const canceladasEl = document.getElementById('kpiCanceladasVal');
     if (canceladasEl && kpis.senhas_canceladas) {
-      canceladasEl.textContent = kpis.senhas_canceladas.total;
+      canceladasEl.textContent = kpis.senhas_canceladas.total == null
+        ? 'N/D'
+        : Number(kpis.senhas_canceladas.total).toLocaleString('pt-BR');
     }
 
     const guichesEl = document.getElementById('kpiGuichesVal');

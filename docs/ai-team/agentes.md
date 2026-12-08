@@ -1,4 +1,6 @@
-# Catálogo inicial de agentes propostos
+# Catálogo de agentes para evolução futura
+
+> Este catálogo não descreve a primeira versão e não autoriza implementação de agentes. O primeiro incremento é um serviço analítico determinístico no Django, conforme [especificação técnica](./especificacao-tecnica.md). Nenhum dos agentes abaixo existe no código. Se houver futura integração LLM, ela recebe somente dados autorizados, agregados e minimizados pelo Django; sem acesso ao banco.
 
 Todos os agentes abaixo são **propostos**; nenhum está implementado. A política inicial para cada um é somente leitura, sem acesso direto ao banco, sem escrita, sem shell/deploy e sem credenciais operacionais. Acesso deve ocorrer por ferramentas allowlisted da camada de serviço, com identidade própria, escopo validado no servidor, limites de consulta e registro de auditoria.
 

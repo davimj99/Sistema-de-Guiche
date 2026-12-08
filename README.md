@@ -131,6 +131,7 @@ flowchart LR
 ```
 
 - [Índice da documentação arquitetural](docs/architecture/README.md)
+- [Revisão arquitetural e preparação da camada analítica/AI Team](docs/ai-team/README.md)
 - [Visão geral](docs/architecture/architecture-overview.md) · [Componentes](docs/architecture/components.md) · [Sequências](docs/architecture/sequence-diagrams.md)
 - [Fluxos de negócio](docs/architecture/business-flows.md) · [Modelo de dados](docs/architecture/database-er.md) · [Implantação](docs/architecture/deployment.md)
 

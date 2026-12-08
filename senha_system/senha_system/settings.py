@@ -86,9 +86,9 @@ SECURE_REFERRER_POLICY = "same-origin"
 # Ativar no .env de produção somente após configurar o Nginx e HTTPS.
 SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT",default=False,cast=bool)
 
-SESSION_COOKIE_SECURE = config("SESSION_COOKIE_SECURE",default=False,cast=bool)
+SESSION_COOKIE_SECURE = config("SESSION_COOKIE_SECURE", default=not DEBUG, cast=bool)
 
-CSRF_COOKIE_SECURE = config("CSRF_COOKIE_SECURE",default=False,cast=bool)
+CSRF_COOKIE_SECURE = config("CSRF_COOKIE_SECURE", default=not DEBUG, cast=bool)
 
 # Usar somente quando o proxy confiável estiver configurado
 # para encaminhar corretamente X-Forwarded-Proto.
@@ -223,7 +223,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ============================================================
 # DJANGO REST FRAMEWORK (DRF) & JWT SECURITY
 # ============================================================
-CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=True, cast=bool)
+CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=DEBUG, cast=bool)
+CORS_ALLOWED_ORIGINS = config(
+    'CORS_ALLOWED_ORIGINS', default='',
+    cast=lambda value: [origin.strip() for origin in value.split(',') if origin.strip()],
+)
+CORS_ALLOW_CREDENTIALS = config('CORS_ALLOW_CREDENTIALS', default=False, cast=bool)
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

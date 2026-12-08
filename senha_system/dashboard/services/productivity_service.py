@@ -96,6 +96,10 @@ class ProductivityService:
             .annotate(total=Count('id'))
             .values_list('guiche_dashboard', 'total')
         )
+        tempos_medios = KpiService.calcular_tempos_medios_por_grupo(
+            cls._com_guiche_efetivo(qs_atual, guiches_cadastrados),
+            "guiche_dashboard",
+        )
 
         resultado = []
 
@@ -104,11 +108,9 @@ class ProductivityService:
             anterior = dados_ant.get(gid, 0)
             percentual = round((total / total_geral) * 100, 1) if total_geral > 0 else 0.0
 
-            # Tempo médio específico do guichê
-            qs_g = cls._com_guiche_efetivo(qs_atual, guiches_cadastrados).filter(
-                guiche_dashboard=gid
+            t_medio = tempos_medios.get(
+                gid, {"formatado": "N/D", "minutos": None}
             )
-            t_medio = KpiService.calcular_tempo_medio_atendimentos(qs_g)
 
             resultado.append({
                 "guiche_id": gid,
@@ -148,6 +150,19 @@ class ProductivityService:
             .values_list('atendente', 'total')
         )
 
+        tempos_medios = KpiService.calcular_tempos_medios_por_grupo(
+            qs_atual, "atendente"
+        )
+        servicos_por_atendente = {}
+        for linha in (
+            qs_atual.values("atendente", "tipo")
+            .annotate(qtd=Count("id"))
+            .order_by("atendente", "-qtd")
+        ):
+            itens = servicos_por_atendente.setdefault(linha["atendente"], [])
+            if len(itens) < 2:
+                itens.append(linha)
+
         # Usa somente nomes presentes nos registros do período; não fabrica linhas zeradas.
         todos_atendentes = set(dados_atual.keys())
 
@@ -160,15 +175,10 @@ class ProductivityService:
             anterior = dados_ant.get(nome, 0)
             percentual = round((total / total_geral) * 100, 1) if total_geral > 0 else 0.0
 
-            qs_at = qs_atual.filter(atendente=nome)
-            t_medio = KpiService.calcular_tempo_medio_atendimentos(qs_at)
-
-            # Principais categorias atendidas por este atendente
-            top_servicos = list(
-                qs_at.values('tipo')
-                .annotate(qtd=Count('id'))
-                .order_by('-qtd')[:2]
+            t_medio = tempos_medios.get(
+                nome, {"formatado": "N/D", "minutos": None}
             )
+            top_servicos = servicos_por_atendente.get(nome, [])
             top_nomes = [s['tipo'].capitalize() for s in top_servicos if s['tipo']]
 
             resultado.append({

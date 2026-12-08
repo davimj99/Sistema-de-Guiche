@@ -1,35 +1,68 @@
-# AI Team — mapa arquitetural
+# AI Team — revisão arquitetural e preparação
 
 ## Objetivo e status
 
-Esta documentação registra o estado observado no repositório e uma arquitetura de referência para uma futura Central de Inteligência (AI Team). A implementação não foi autorizada. Nenhum agente, API de AI Team, broker, fluxo de aprovação ou componente de implantação do AI Team existe no sistema inspecionado. Diagramas de proposta são explicitamente marcados como propostos.
+Esta documentação registra o código observado e especifica a preparação para uma primeira implementação analítica convencional dentro do Django. **Nenhuma funcionalidade AI/LLM está implementada ou deve ser criada nesta etapa de documentação.** Não há endpoint de ação do AI Team, RabbitMQ ou LangGraph identificados.
 
-## Escopo inspecionado
+## Auditoria do código
 
-Leitura estática dos arquivos do projeto Django em `senha_system/`: settings e URLs raiz, models, services, views/API, Dashboard, configurações Docker Compose, Dockerfile e configuração Nginx. Não foram executados comandos de aplicação nem conectados serviços externos.
+Inspeção estática de `senha_system/`: URLs, settings, models, services, views e templates do Dashboard, além de configuração de deploy. O código confirma app Django `dashboard` com endpoints JSON próprios, acesso por sessão/usuário e serviços de KPIs, gráficos, produtividade e telemetria. O projeto também tem endpoints DRF sob `/api/`, que não são endpoints de ação do AI Team. Não foi executada a aplicação.
+
+### Inconsistências encontradas e resolvidas
+
+| Achado | Ajuste documental |
+| --- | --- |
+| Mapas anteriores privilegiavam serviço AI independente, embora a primeira entrega solicitada seja serviço convencional Django | Fluxo de referência agora é local ao app `dashboard`, síncrono e MTV |
+| Diagramas sugeriam endpoint dedicado de ação e fluxo de aprovação operacional | Removida a apresentação como existente/entrega; ação está fora do escopo e não há endpoint comprovado |
+| Diagramas mostravam RabbitMQ, outbox, agentes e LangGraph lado a lado com fluxo inicial | Movidos para decisões condicionais futuras; primeira versão não depende desses componentes |
+| Documentação do Dashboard descreve alguns dados/indicadores com linguagem de implementação garantida, mas faltam limites/qualidade | Especificação agora explicita regras, lacunas, validação e limites que precisam ser requisitos da implementação |
+| Autorização staff/superuser era descrita como isolamento por perfil sem particionamento de dados no modelo | Esclarecido que o código observado autoriza perfis administrativos globalmente; não há escopo institucional/por guichê implementado |
 
 ## Documentos
 
-- [Mapas atuais e propostas Mermaid](./mapas.md)
-- [Agentes, responsabilidades e permissões](./agentes.md)
-- [Decisões arquiteturais e recomendações](./decisoes.md)
+- [Arquitetura de referência e diagramas](./mapas.md)
+- [Contratos, autorização, indicadores e governança](./especificacao-tecnica.md)
+- [Decisões arquiteturais (ADR)](./decisoes.md)
+- [Catálogo de agentes para eventual evolução](./agentes.md)
 
-## Resumo observado
+## Arquitetura do MVP implementado
 
-- Aplicação monolítica modular Django 5.2, com DRF no mesmo projeto/processo e interface HTML/template.
-- Apps de negócio: `accounts`, `filas`, `atendimentos`, `painel`, `epis`, `wifi`, `dashboard`, `api`, `core`.
-- Models centrais: `accounts.Guiche`; `filas.Senha`, `ControleFila`, `Historico`, `Propaganda`, `ChatbotMensagem`; `atendimentos.Atendimento`; `dashboard.ApiRequestLog`; domínio EPI e Wi-Fi.
-- Relações declaradas: Senha → Guiche (nullable, SET_NULL); Histórico → Senha (PROTECT) e Guiche (nullable, SET_NULL); Atendimento → Senha (PROTECT); EntregaEPI → Funcionario/EPI (PROTECT); AcessoWifi → SolicitacaoWifi (OneToOne, CASCADE); ChatbotMensagem → User (nullable, SET_NULL).
-- `Atendimento.guiche` é inteiro legado, sem FK declarada. `atendente` e `aluno` são textos; evitar inferir relações que não existem.
-- PostgreSQL é o backend padrão configurado; SQLite pode ser escolhido por settings para testes ou configuração local. Compose define PostgreSQL 17.
-- DRF configura Basic, JWT e Session authentication; permissão padrão `IsAuthenticated`, com exceções por endpoint. Views de Dashboard têm verificações próprias `is_staff`/`is_superuser`.
-- Deploy descrito/configurado com Docker Compose, Gunicorn, Nginx, volume de dados PostgreSQL e volumes de static/media.
-- Não foram localizados RabbitMQ, LangGraph, Celery, canal de eventos ou processo AI Team nas configurações inspecionadas.
+Django continua como sistema de registro. Os serviços existentes em `dashboard/services/` foram reutilizados e complementados com validação de parâmetros, agregações ORM para horários e integração nos endpoints JSON do Dashboard. As views preservam a autorização `staff`/`superuser`; os caminhos permanecem os já existentes. Não houve alteração aos models transacionais nem criação de endpoint de ação, LLM, RabbitMQ ou LangGraph.
 
-## Convenções
+## Estrutura recomendada
 
-Nos mapas, caixas identificadas com **Existente** descrevem elementos constatados no código/configuração. Caixas **Proposto** são possibilidades de desenho, sem alegar que estejam implantadas. Setas de fluxo proposto não significam integração implementada.
+```text
+senha_system/dashboard/
+  services/
+    analysis_service.py       # composição de métricas; regra analítica
+    analysis_queries.py       # opcional: consultas/agregações allowlisted
+    date_filter.py            # validação de janelas existente, com limites coerentes
+  views/
+    dashboard_views.py        # apresentação HTML existente
+    api_views.py              # JSON existente; sem endpoint de ação
+  permissions.py              # autorização existente, refinada se houver papéis novos
+  tests/                       # testes a serem escritos durante implementação
+```
 
-## Limites e pontos a validar antes de implementação
+É recomendação, não descrição de arquivos já existentes. Evitar camada/repositório extra se o serviço existente mantiver separação suficiente entre consulta e apresentação.
 
-Este é um retrato do repositório, não da configuração de produção em execução. Confirmar topologia, políticas de retenção, classificação e base legal dos dados, autenticação entre serviços, capacidade e requisitos de latência com os responsáveis. Não conceder aos agentes acesso direto ao banco ou segredo reutilizável de usuário humano. Dados pessoais e campos de credencial exigem exclusão ou mascaramento na camada de leitura.
+## Status da implementação
+
+- Implementados: senhas emitidas, atendimentos concluídos, snapshots de espera/em atendimento, séries por período, distribuição por tipo e guichê, horários por agrupamento no banco e duração média aproximada quando há amostras válidas.
+- Cancelamentos exibem `N/D`, pois não existe status correspondente no modelo. Duração sem amostras válidas e comparação percentual sem base anterior também são apresentados como indisponíveis.
+- Endpoints existentes: `GET /dashboard/api/kpis/`, `charts/`, `productivity/`, `api-monitoring/` e `live-status/`, protegidos pelo decorator administrativo e com filtros allowlisted nos relatórios com parâmetros.
+- Hardening: durações acumuladas sem lista por amostra; médias e serviços de produtividade agrupados em consultas compartilhadas; snapshots globais identificados no contrato e na UI; tela histórica deixou de renderizar IP legado. Novas linhas de telemetria não persistem IP.
+- CORS aberto somente por padrão em `DEBUG=True`; cookies de sessão/CSRF são Secure por padrão fora do debug. HTTPS ainda depende da terminação TLS, pois o Nginx versionado só escuta HTTP.
+- Pendências operacionais/institucionais: definir retenção (sem expurgo automático), isolamento por unidade (se necessário), auditoria, política para grupos pequenos e limites de timeout/rate após benchmark. Throttles DRF não cobrem as views comuns do Dashboard. `guiche_id` continua sendo apenas um filtro global.
+- EXPLAIN, latência e capacidade ainda não medidos em PostgreSQL representativo; testes usam SQLite neste ambiente.
+- Pós-hardening: `python manage.py test dashboard` passou com 37 testes; `python manage.py test` passou com 96 testes, 2 ignorados. `git diff --check` passou.
+
+## Critérios de prontidão
+
+- [ ] Dono do Dashboard confirma público administrativo, papéis e eventual isolamento por campus/guichê.
+- [ ] Dono de dados aprova finalidade, sensibilidade, retenção e visibilidade dos indicadores.
+- [ ] Métricas sem definição verificável são removidas ou recebem regra aprovada antes de codificar.
+- [ ] Consultas têm período máximo, filtros allowlisted, agregação e limite de saída.
+- [ ] Contrato de resposta distingue zero, ausência e dado incompleto.
+- [ ] Implementação segue MTV e usa serviços/models existentes sem alterar regras transacionais.
+- [ ] Critérios de aceitação e riscos da [especificação](./especificacao-tecnica.md) são atendidos.

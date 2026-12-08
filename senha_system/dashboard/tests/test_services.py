@@ -145,6 +145,10 @@ class DashboardServicesTestCase(TestCase):
         self.assertEqual(var_zero["percentual"], 0.0)
         self.assertEqual(var_zero["tendencia"], "neutro")
 
+        sem_base = calcular_variacao_percentual(5, 0)
+        self.assertIsNone(sem_base["percentual"])
+        self.assertIn("Sem comparação", sem_base["texto"])
+
     def test_kpi_service_valores(self):
         """Valida o cálculo consolidado de todos os KPIs operacionais."""
         dados = KpiService.obter_kpis_completos(periodo="hoje")
@@ -159,7 +163,7 @@ class DashboardServicesTestCase(TestCase):
         # Aguardando
         self.assertEqual(kpis["aguardando_espera"]["total"], 1)
         # Canceladas
-        self.assertEqual(kpis["senhas_canceladas"]["total"], 0)
+        self.assertIsNone(kpis["senhas_canceladas"]["total"])
         # Requisições API
         self.assertEqual(kpis["requisicoes_api"]["total"], 3)
         # Guichês
@@ -313,6 +317,50 @@ class DashboardServicesTestCase(TestCase):
             [item["nome"] for item in relatorio["atendentes"]], ["Jane"]
         )
 
+    def test_productivity_groups_durations_and_services_with_fixed_query_count(self):
+        agora = timezone.localtime()
+        for idx, nome in enumerate(("Jane", "Nome legado A", "Nome legado B")):
+            senha = Senha.objects.create(
+                prefixo="Q", numero=idx + 1, status="finalizado", guiche=self.guiche_1
+            )
+            fim = agora.replace(hour=11, minute=0, second=0, microsecond=0)
+            for tipo, minutos in (("matricula", 15), ("financeiro", 10)):
+                Atendimento.objects.create(
+                    senha=senha, guiche=self.guiche_1.id, atendente=nome,
+                    tipo=tipo,
+                    inicio=(fim - datetime.timedelta(minutes=minutos)).time(), fim=fim,
+                )
+
+        nomes = ("Jane", "Nome legado A", "Nome legado B")
+        qs_atual = Atendimento.objects.filter(
+            fim__date=agora.date(), atendente__in=nomes
+        )
+        qs_anterior = Atendimento.objects.filter(atendente="Sem movimento")
+        total_atual = qs_atual.count()
+        with self.assertNumQueries(4):
+            dados = ProductivityService._calcular_produtividade_atendentes(
+                qs_atual, qs_anterior, total_atual
+            )
+
+        por_nome = {item["nome"]: item for item in dados}
+        self.assertEqual(set(por_nome), {"Jane", "Nome legado A", "Nome legado B"})
+        self.assertEqual(por_nome["Jane"]["total"], 2)
+        self.assertEqual(por_nome["Jane"]["tempo_medio"], "12m 30s")
+        self.assertEqual(por_nome["Jane"]["top_servicos"], "Matricula, Financeiro")
+
+    def test_tempo_medio_por_grupo_retorna_nd_para_grupo_sem_amostras_validas(self):
+        agora = timezone.localtime()
+        senha = Senha.objects.create(prefixo="N", numero=77, status="finalizado")
+        Atendimento.objects.create(
+            senha=senha, atendente="Sem amostra", tipo="matricula",
+            inicio=datetime.time(3, 0), fim=agora.replace(hour=9, minute=0),
+        )
+        grupos = KpiService.calcular_tempos_medios_por_grupo(
+            Atendimento.objects.filter(atendente="Sem amostra"), "atendente"
+        )
+        self.assertEqual(grupos["Sem amostra"]["formatado"], "N/D")
+        self.assertIsNone(grupos["Sem amostra"]["minutos"])
+
     def test_api_monitoring_service(self):
         """Valida o cálculo de métricas de telemetria da API REST."""
         metricas = ApiMonitoringService.obter_metricas_api(periodo="hoje")
@@ -355,7 +403,8 @@ class DashboardServicesTestCase(TestCase):
         )["kpis"]
         self.assertEqual(kpis["senhas_emitidas"]["total"], 0)
         self.assertEqual(kpis["atendimentos_realizados"]["total"], 0)
-        self.assertEqual(kpis["tempo_medio"]["minutos"], 0.0)
+        self.assertIsNone(kpis["tempo_medio"]["minutos"])
+        self.assertEqual(kpis["tempo_medio"]["formatado"], "N/D")
         self.assertEqual(kpis["requisicoes_api"]["total"], 0)
 
         charts = ChartService.obter_graficos_dashboard(periodo="hoje")

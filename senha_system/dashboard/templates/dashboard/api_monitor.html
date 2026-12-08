@@ -198,7 +198,6 @@
                     <th>Endpoint</th>
                     <th>Status</th>
                     <th>Tempo de Resposta</th>
-                    <th>IP Origem</th>
                 </tr>
             </thead>
             <tbody>
@@ -213,11 +212,10 @@
                         </span>
                     </td>
                     <td>{{ req.tempo_resposta_ms }} ms</td>
-                    <td><small style="color: var(--text-muted);">{{ req.ip_origem|default:"—" }}</small></td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px;">
                         Nenhuma requisição recente registrada.
                     </td>
                 </tr>

@@ -27,7 +27,12 @@ class ApiMonitoringMiddleware(MiddlewareMixin):
                 route = getattr(getattr(request, 'resolver_match', None), 'route', None)
                 endpoint = request.path
                 if route:
-                    endpoint = route if route.startswith('/api/') else f'/api/{route.lstrip("/")}'
+                    if route.startswith('/api/'):
+                        endpoint = route
+                    elif route.startswith('api/'):
+                        endpoint = f'/{route}'
+                    else:
+                        endpoint = f'/api/{route.lstrip("/")}'
                 endpoint = endpoint[:255]
                 metodo = request.method[:10]
                 status_code = response.status_code
@@ -40,8 +45,8 @@ class ApiMonitoringMiddleware(MiddlewareMixin):
                     # Client IP is not needed for aggregate monitoring metrics.
                     ip_origem=None,
                 )
-            except Exception as e:
+            except Exception:
                 # Falhas de auditoria/log não devem afetar a entrega da resposta ao cliente
-                logger.warning(f"Erro ao registrar métrica da API: {e}")
+                logger.warning("Falha ao registrar métrica da API", exc_info=True)
 
         return response

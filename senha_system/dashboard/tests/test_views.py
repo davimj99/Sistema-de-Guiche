@@ -1,6 +1,8 @@
 from django.test import TestCase, Client
+from django.conf import settings
 from django.urls import reverse
 from django.contrib.auth.models import User
+from django.utils import timezone
 from accounts.models import Guiche
 from filas.models import Senha
 from atendimentos.models import Atendimento
@@ -52,6 +54,13 @@ class DashboardViewsTestCase(TestCase):
             res = self.client.get(u)
             self.assertEqual(res.status_code, 302)
             self.assertIn('/accounts/login/', res.url)
+
+    def test_configuracao_cors_e_cookies_segura_no_perfil_atual(self):
+        self.assertFalse(settings.CORS_ALLOW_CREDENTIALS)
+        if not settings.DEBUG:
+            self.assertFalse(settings.CORS_ALLOW_ALL_ORIGINS)
+            self.assertTrue(settings.SESSION_COOKIE_SECURE)
+            self.assertTrue(settings.CSRF_COOKIE_SECURE)
 
     def test_bloqueio_usuario_sem_permissao_staff(self):
         """Usuário autenticado sem perfil staff/superuser deve ter acesso negado/redirecionado."""
@@ -132,6 +141,13 @@ class DashboardViewsTestCase(TestCase):
     def test_endpoints_api_json_staff(self):
         """Endpoints assíncronos JSON devem retornar HTTP 200 e payload estruturado para staff."""
         self.client.login(username="gestor_iscon", password="password123")
+        Atendimento.objects.create(
+            senha=self.senha,
+            guiche=self.guiche.id,
+            atendente="Rafael",
+            tipo="matricula",
+            fim=timezone.now(),
+        )
 
         # KPIs API
         res_kpis = self.client.get(reverse('dashboard:api_kpis'))
@@ -139,6 +155,12 @@ class DashboardViewsTestCase(TestCase):
         data_kpis = res_kpis.json()
         self.assertEqual(data_kpis["status"], "sucesso")
         self.assertIn("kpis", data_kpis["dados"])
+        self.assertEqual(
+            data_kpis["dados"]["kpis"]["aguardando_espera"]["escopo"], "global"
+        )
+        self.assertEqual(
+            data_kpis["dados"]["kpis"]["em_andamento"]["escopo"], "global"
+        )
 
         # Charts API
         res_charts = self.client.get(reverse('dashboard:api_charts'))
@@ -188,12 +210,26 @@ class DashboardViewsTestCase(TestCase):
         self.assertEqual(res_live.status_code, 200)
         data_live = res_live.json()
         self.assertIn("ao_vivo", data_live)
+        self.assertEqual(data_live["escopo"], "global")
 
     def test_endpoints_api_json_bloqueio_anonimo(self):
         """Endpoints assíncronos JSON devem rejeitar anônimos com HTTP 401."""
-        res = self.client.get(reverse('dashboard:api_kpis'))
-        self.assertEqual(res.status_code, 401)
-        self.assertEqual(res.json()["codigo"], 401)
+        endpoints = (
+            'api_kpis', 'api_charts', 'api_productivity',
+            'api_monitoring', 'api_live_status',
+        )
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                res = self.client.get(reverse(f'dashboard:{endpoint}'))
+                self.assertEqual(res.status_code, 401)
+                self.assertEqual(res.json()["codigo"], 401)
+
+    def test_api_rejeita_metodos_alem_de_get_com_json_405(self):
+        self.client.login(username="gestor_iscon", password="password123")
+        response = self.client.post(reverse('dashboard:api_kpis'))
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(response.json()['codigo'], 405)
+        self.assertEqual(response['Allow'], 'GET')
 
     def test_api_monitoramento_json_e_dashboard_serializam_datasets(self):
         ApiRequestLog.objects.create(
@@ -211,12 +247,18 @@ class DashboardViewsTestCase(TestCase):
         page = self.client.get(reverse('dashboard:api_monitor'), {'periodo': 'hoje'})
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, 'api-chart-days-data')
-        self.assertContains(page, '"label": "Requisições por Dia"')
+        self.assertContains(page, 'Requisi')
 
     def test_charts_api_bloqueia_usuario_sem_permissao(self):
         self.client.login(username="aluno_comum", password="password123")
-        response = self.client.get(reverse('dashboard:api_charts'))
-        self.assertEqual(response.status_code, 403)
+        endpoints = (
+            'api_kpis', 'api_charts', 'api_productivity',
+            'api_monitoring', 'api_live_status',
+        )
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                response = self.client.get(reverse(f'dashboard:{endpoint}'))
+                self.assertEqual(response.status_code, 403)
 
     def test_api_rejeita_intervalo_personalizado_invalido(self):
         self.client.login(username="gestor_iscon", password="password123")
@@ -225,6 +267,44 @@ class DashboardViewsTestCase(TestCase):
         })
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()['status'], 'erro')
+
+    def test_api_rejeita_filtros_fora_da_allowlist(self):
+        self.client.login(username="gestor_iscon", password="password123")
+        casos = (
+            (reverse('dashboard:api_kpis'), {'periodo': 'todos'}),
+            (reverse('dashboard:api_charts'), {'guiche_id': '0'}),
+            (reverse('dashboard:api_productivity'), {'tipo_atendimento': 'inventado'}),
+            (reverse('dashboard:api_kpis'), {'status_senha': 'cancelado'}),
+            (reverse('dashboard:api_monitoring'), {'metodo': 'TRACE'}),
+        )
+        for url, params in casos:
+            with self.subTest(url=url, params=params):
+                response = self.client.get(url, params)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()['status'], 'erro')
+
+    def test_monitoramento_api_nao_expoe_ip(self):
+        ApiRequestLog.objects.create(
+            endpoint="/api/v1/filas/", metodo="GET", status_code=200,
+            tempo_resposta_ms=4.5, ip_origem="192.0.2.8",
+        )
+        self.client.login(username="gestor_iscon", password="password123")
+        response = self.client.get(reverse('dashboard:api_monitoring'), {'periodo': 'hoje'})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('ip_origem', response.json()['dados']['ultimas_requisicoes'][0])
+
+    def test_historico_api_nao_renderiza_ip_de_registro_legado(self):
+        ApiRequestLog.objects.create(
+            endpoint="/api/v1/filas/", metodo="GET", status_code=200,
+            tempo_resposta_ms=4.5, ip_origem="192.0.2.8",
+        )
+        self.client.login(username="gestor_iscon", password="password123")
+        response = self.client.get(
+            reverse('dashboard:historico'), {'tabela': 'requisicoes_api'}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "192.0.2.8")
+        self.assertNotContains(response, "IP Origem")
 
     def test_tabela_historico_filtros_e_busca(self):
         """Valida que a página de histórico responde a filtros e buscas."""

@@ -38,5 +38,13 @@ def admin_api_required(view_func):
             return JsonResponse({"status": "erro", "codigo": 401, "mensagem": "Autenticação requerida."}, status=401)
         if not (request.user.is_staff or request.user.is_superuser):
             return JsonResponse({"status": "erro", "codigo": 403, "mensagem": "Permissão negada."}, status=403)
+        if request.method != "GET":
+            response = JsonResponse({
+                "status": "erro",
+                "codigo": 405,
+                "mensagem": "Método HTTP não permitido.",
+            }, status=405)
+            response["Allow"] = "GET"
+            return response
         return view_func(request, *args, **kwargs)
     return _wrapped_view
