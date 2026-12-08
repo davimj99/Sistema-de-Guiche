@@ -18,13 +18,20 @@
 .guirlanda-atendimento {
   position: absolute;
   z-index: 1;
-  top: -14px;
+  top: -35px;
   left: 50%;
   width: min(100%, 1600px);
-  height: clamp(48px, 6vw, 78px);
-  object-fit: fill;
+  height: clamp(28px, 3vw, 38px);
+  object-fit: contain;
   transform: translateX(-50%);
+  transform-origin: center;
+  animation: guirlanda-sussurrar 6s ease-in-out infinite;
   pointer-events: none;
+}
+
+@keyframes guirlanda-sussurrar {
+  0%, 100% { transform: translate(-50%, 0); filter: brightness(1); }
+  50% { transform: translate(-50%, 2px); filter: brightness(1.06); }
 }
 
 main.container > .titulo-painel-atendimento,
@@ -354,6 +361,7 @@ main.container > .painel-atendimento {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .guirlanda-atendimento { animation: none; }
   .neve-tv::before,
   .neve-tv::after,
   .luzes-natalinas,
@@ -374,7 +382,7 @@ main.container > .painel-atendimento {
 }
 
 @media (max-width: 600px) {
-  .guirlanda-atendimento { top: -10px; height: 44px; }
+  .guirlanda-atendimento { top: -28px; height: 28px; }
   .mensagem-natal-painel { min-height: 88px; margin-top: 12px; padding: 12px 14px 18px; font-size: 1rem; }
   .guirlanda { top: 8px; }
   .luzes-natalinas { height: 22px; }
