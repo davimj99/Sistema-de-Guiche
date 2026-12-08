@@ -18,6 +18,7 @@
         <button onclick="ativarAudio()" id="btnAudio">
             🔊 Ativar áudio
         </button>
+        <img class="guirlanda-tv" src="{% static 'frontend/img/guirlanda-tv.svg' %}" alt="">
     </h1>
 
     <div class="layout">
@@ -37,9 +38,10 @@
         </div>
 
         <!-- SENHA ATUAL -->
-        <div class="container-senha">
+        <div class="container-senha com-mensagem-natal">
             <h2 id="senha-atual">Aguardando...</h2>
             <h3 id="guiche-atual"></h3>
+            <div id="mensagem-natal" class="mensagem-natal" aria-live="off">Boas Festas!</div>
             <span id="brilhos-chamada" class="particulas-senha" aria-hidden="true"></span>
         </div>
 
@@ -63,8 +65,6 @@
     <div class="efeitos-tv" aria-hidden="true">
         <div class="neve-tv"></div>
         <div class="luzes-natalinas"></div>
-        <div class="guirlanda guirlanda-esquerda"></div>
-        <div class="guirlanda guirlanda-direita"></div>
         <div class="canto-inferior canto-inferior-esquerdo"></div>
         <div class="canto-inferior canto-inferior-direito"></div>
     </div>

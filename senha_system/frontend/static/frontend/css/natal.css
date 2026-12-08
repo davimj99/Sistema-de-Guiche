@@ -1,5 +1,11 @@
 /* Camadas de decoração: independentes do conteúdo e transparentes a interações. */
-.efeitos-tv,
+.efeitos-tv {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
 .decoracao-atendimento {
   position: fixed;
   inset: 0;
@@ -11,6 +17,7 @@
 .neve-tv {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: hidden;
   opacity: .32;
 }
@@ -50,6 +57,7 @@
 
 .luzes-natalinas {
   position: absolute;
+  z-index: 5;
   top: 0;
   left: 0;
   right: 0;
@@ -97,6 +105,57 @@
 
 .container-senha { position: relative; }
 .container-senha > #senha-atual { z-index: 2; }
+
+/* Neve atrás do conteúdo publicitário e dos painéis, sem cobrir o vídeo. */
+.painel-tv { position: relative; }
+.painel-tv > h1 { position: relative; z-index: 3; }
+.painel-tv > .layout { position: relative; z-index: 2; }
+
+.guirlanda-tv {
+  position: absolute;
+  z-index: 15;
+  left: 1.5%;
+  bottom: -28px;
+  width: 97%;
+  height: 54px;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.container-senha.com-mensagem-natal { padding-bottom: calc(4.5rem + 52px); }
+
+.mensagem-natal {
+  position: absolute;
+  right: 32px;
+  bottom: 22px;
+  left: 32px;
+  min-height: 3.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  color: #0d47a1;
+  font-family: 'Barlow', sans-serif;
+  font-size: clamp(1rem, 1.6vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 0 #fff, 0 2px 8px rgba(13,71,161,.12);
+  transition: opacity .45s ease, transform .45s ease;
+  pointer-events: none;
+}
+
+.mensagem-natal::first-letter { color: #c62828; }
+.mensagem-natal.trocando { opacity: 0; transform: translateY(5px); }
+.mensagem-natal::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: clamp(40px, 8vw, 88px);
+  border-bottom: 2px solid #c9a143;
+  opacity: .8;
+}
 
 .particulas-senha {
   position: absolute;
@@ -162,10 +221,15 @@
 
   .neve-tv { opacity: .14; }
   .particulas-senha { display: none; }
+  .mensagem-natal,
+  .mensagem-natal.trocando { transition: none; opacity: 1; transform: none; }
 }
 
 @media (max-width: 600px) {
   .guirlanda { top: 8px; }
   .luzes-natalinas { height: 22px; }
   .canto-inferior { width: 30px; height: 30px; }
+  .guirlanda-tv { bottom: -24px; height: 34px; }
+  .mensagem-natal { right: 12px; bottom: 12px; left: 12px; min-height: 3rem; font-size: .95rem; }
+  .container-senha.com-mensagem-natal { padding-bottom: calc(3.6rem + 38px); }
 }

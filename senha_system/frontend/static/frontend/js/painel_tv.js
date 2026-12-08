@@ -138,6 +138,28 @@ setInterval(atualizarPainel, 3000);
 
 atualizarPainel();
 
+const mensagensNatalinas = [
+    "Boas Festas!",
+    "Feliz Natal!",
+    "A ISCON deseja um excelente fim de ano!",
+    "Que seu Natal seja repleto de paz e alegria!",
+    "A Faculdade ISCON deseja boas festas a todos!"
+];
+const mensagemNatalEl = document.getElementById("mensagem-natal");
+let indiceMensagemNatal = 0;
+
+if (mensagemNatalEl) {
+    setInterval(() => {
+        mensagemNatalEl.classList.add("trocando");
+
+        setTimeout(() => {
+            indiceMensagemNatal = (indiceMensagemNatal + 1) % mensagensNatalinas.length;
+            mensagemNatalEl.textContent = mensagensNatalinas[indiceMensagemNatal];
+            mensagemNatalEl.classList.remove("trocando");
+        }, 450);
+    }, 5000);
+}
+
 
 const banners =
     JSON.parse(document.getElementById("banners-data").textContent);
