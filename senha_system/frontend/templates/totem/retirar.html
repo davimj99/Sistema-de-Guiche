@@ -1,12 +1,22 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}
 Totem Senhas
 {% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/natal.css' %}">
+{% endblock %}
+
 {% block content %}
 
-<div class="painel-box">
+<div class="painel-box totem-box">
+    <div class="neve-tv neve-totem" aria-hidden="true"></div>
+    <div class="decoracao-totem" aria-hidden="true">
+        <div class="luzes-natalinas"></div>
+        <img class="guirlanda-totem" src="{% static 'frontend/img/guirlanda-tv.svg' %}" alt="">
+    </div>
 
     <h2>Retire sua senha</h2>
     <h3>E aguarde ser chamado por um atendente</h3>
@@ -23,6 +33,10 @@ Totem Senhas
         </form>
     </div>
 
+    <div id="mensagem-natal-totem" class="mensagem-natal-totem" aria-live="off">
+        Boas Festas!
+    </div>
+
 </div>
 
 <div style="margin-top: 20px; text-align: center;">
@@ -31,4 +45,8 @@ Totem Senhas
          alt="QR Code Painel TV">
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/totem_natal.js' %}"></script>
 {% endblock %}
