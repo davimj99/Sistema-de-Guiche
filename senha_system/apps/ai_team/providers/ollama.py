@@ -1,5 +1,6 @@
 """Minimal Ollama HTTP adapter; model pulls are intentionally never attempted."""
 import json
+import logging
 import threading
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -8,6 +9,7 @@ from django.conf import settings
 
 from .base import LLMProvider, ProviderUnavailable
 
+logger = logging.getLogger(__name__)
 
 _generation_lock = threading.BoundedSemaphore(1)
 
@@ -23,21 +25,33 @@ class OllamaProvider(LLMProvider):
         request = Request(self.base_url + path, data=data, headers={"Content-Type": "application/json"})
         try:
             with urlopen(request, timeout=self.timeout_seconds) as response:
-                return json.loads(response.read().decode("utf-8"))
+                result = json.loads(response.read().decode("utf-8"))
+                if not isinstance(result, dict):
+                    raise ProviderUnavailable("O Ollama retornou uma resposta inválida.")
+                return result
         except TimeoutError as exc:
+            logger.warning("ollama_request_timeout", extra={"provider": "ollama", "path": path, "model": self.model})
             raise ProviderUnavailable("O Ollama excedeu o tempo limite configurado.") from exc
         except HTTPError as exc:
-            message = "Modelo não encontrado no Ollama. Baixe-o manualmente antes de iniciar o Django." if exc.code == 404 else "O Ollama recusou a solicitação."
+            logger.warning("ollama_http_error", extra={"provider": "ollama", "path": path, "model": self.model, "status_code": exc.code})
+            message = "Ollama não encontrou o modelo configurado. Instale-o manualmente com ollama pull." if exc.code == 404 else "O Ollama recusou a solicitação."
             raise ProviderUnavailable(message) from exc
         except (URLError, OSError, ValueError, json.JSONDecodeError) as exc:
+            logger.warning("ollama_connection_error", extra={"provider": "ollama", "path": path, "model": self.model})
             raise ProviderUnavailable("O Ollama está indisponível ou retornou uma resposta inválida.") from exc
 
     def check_available(self):
         try:
             result = self._request("/api/tags")
-            return any(model.get("name", "").split(":")[0] == self.model.split(":")[0]
-                       and (model.get("name") == self.model or model.get("name") + ":latest" == self.model)
-                       for model in result.get("models", []))
+            models = result.get("models", [])
+            if not isinstance(models, list):
+                return False
+            expected = self.model if ":" in self.model else self.model + ":latest"
+            return any(
+                isinstance(model, dict)
+                and (model.get("name") == expected or model.get("model") == expected)
+                for model in models
+            )
         except ProviderUnavailable:
             return False
 

@@ -20,9 +20,9 @@
 
     <section class="ai-agents card" aria-labelledby="agentsTitle">
         <div class="ai-agents-heading"><span class="ai-eyebrow">EQUIPE DISPONÍVEL</span><h2 id="agentsTitle">Escolha um agente</h2>
-            <p>Selecione quem conduzirá sua conversa ou deixe o coordenador encaminhar automaticamente.</p></div>
+            <p>Escolha um especialista ou deixe o roteamento selecionar um agente pelo assunto.</p></div>
         <button type="button" class="agent-card selected" data-agent="auto" aria-pressed="true">
-            <span class="agent-card-icon">✦</span><span class="agent-card-copy"><strong>Coordenador AI Team</strong><small>Roteamento automático</small><span>Encaminha sua pergunta ao agente mais adequado pelo assunto.</span></span>
+            <span class="agent-card-icon">✦</span><span class="agent-card-copy"><strong>Roteamento automático</strong><small>Seleção por assunto</small><span>Encaminha a pergunta ao especialista mais adequado.</span></span>
             <em>Automático</em>
         </button>
         {% for agent in agents %}
@@ -37,8 +37,8 @@
     <section class="ai-chat card" aria-label="Conversa com o AI Team">
         <header class="ai-chat-header">
             <div class="ai-orb" aria-hidden="true"><span>✦</span></div>
-            <div><span class="ai-eyebrow">AI TEAM · ISCON</span><h2>Assistente operacional</h2><p>Analytics, dados, auditoria e relatórios</p></div>
-            <span class="ai-status {% if provider_available %}provider-ready{% endif %}"><i></i>{% if provider_available %}Ollama disponível{% else %}Ollama indisponível{% endif %}</span>
+            <div><span class="ai-eyebrow">AI TEAM · ISCON</span><h2>Assistente operacional</h2><p>Analytics, monitoramento e diagnóstico</p></div>
+            <span class="ai-status {% if provider_available %}provider-ready{% endif %}"><i></i>{% if provider_available %}Ollama · {{ model_name }}{% else %}Ollama indisponível · {{ model_name }}{% endif %}</span>
         </header>
 
         <section class="ai-room" aria-label="Sala virtual do AI Team">
@@ -50,8 +50,8 @@
         </section>
 
         {% if not provider_available %}<div class="ai-provider-notice" role="status">
-            <strong>Provedor de IA desabilitado</strong>
-            <span>As conversas não podem ser processadas até que um provedor seja configurado e aprovado institucionalmente. Nenhuma resposta será simulada.</span>
+            <strong>Ollama indisponível</strong>
+            <span>Confirme se o Ollama está iniciado e se o modelo {{ model_name }} está instalado. Nenhuma resposta será simulada.</span>
         </div>{% endif %}
 
         <div class="ai-messages" id="messages" aria-live="polite">
@@ -74,7 +74,7 @@
             <textarea id="chatInput" name="message" rows="1" maxlength="2000" placeholder="Pergunte sobre a operação do Sistema de Guichê…" required></textarea>
             <div class="ai-composer-footer"><span>Até 2.000 caracteres · somente dados agregados</span><button id="sendButton" type="submit" aria-label="Enviar pergunta"><span>Enviar</span><b>↗</b></button></div>
         </form>
-        <p class="ai-privacy-note">Não inclua dados pessoais. O provedor não recebe contexto enquanto não for configurado.</p>
+        <p class="ai-privacy-note">Não inclua dados pessoais. O modelo recebe somente agregados permitidos pelo agente selecionado.</p>
     </section>
 </section>
 {% endblock %}

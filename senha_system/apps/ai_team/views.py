@@ -35,16 +35,12 @@ def chat_page(request):
             available = get_provider().check_available()
         except Exception:
             available = False
-    agents = [{"key": agent.key, "label": agent.label, "specialty": specialty,
-               "description": description, "status": "Configurado" if available else "Aguardando provedor"}
-              for agent, specialty, description in [
-                  (AGENTS["analytics"], "Coordenação e indicadores", "Encaminha perguntas e consolida respostas sem inventar fatos."),
-                  (AGENTS["data"], "Operação do guichê", "Analisa indicadores operacionais agregados."),
-                  (AGENTS["audit"], "Infraestrutura observável", "Interpreta apenas sinais técnicos disponíveis no contexto."),
-                  (AGENTS["reports"], "Coordenação", "Organiza delegação seletiva e consolida respostas verificadas."),
-              ]]
+    agents = [{"key": agent.key, "label": agent.label, "specialty": agent.specialty,
+               "description": agent.description, "status": "Disponível" if available else "Ollama indisponível"}
+              for agent in AGENTS.values()]
     return render(request, "ai_team/chat.html", {"active_tab": "ai_team", "agents": agents,
-                                                   "provider_available": available})
+                                                   "provider_available": available,
+                                                   "model_name": settings.AI_TEAM_OLLAMA_MODEL})
 
 
 @superuser_required
