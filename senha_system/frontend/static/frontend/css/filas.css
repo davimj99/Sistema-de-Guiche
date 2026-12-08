@@ -126,11 +126,27 @@ box-shadow:0 8px 28px rgba(0,0,0,.12);
 }
 
 #senha-atual{
+position:relative;
+isolation:isolate;
 font-family:'Barlow Condensed',sans-serif;
 font-size:clamp(120px,15vw,320px);
 font-weight:900;
 color:var(--azul-cl);
 line-height:1;
+}
+
+/* Gorrito em SVG, escalado com a senha e fora da área de leitura. */
+#senha-atual::before{
+content:"";
+position:absolute;
+z-index:-1;
+width:.48em;
+height:.38em;
+left:50%;
+top:-.28em;
+transform:translateX(-50%) rotate(-12deg);
+background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath fill='%23c62828' d='M13 69 51 9q5-8 12 0l44 60z'/%3E%3Cpath fill='%23fff' d='M13 64h94q12 0 12 12v3q0 11-12 11H13Q1 90 1 79v-3q0-12 12-12'/%3E%3Ccircle cx='65' cy='10' r='10' fill='%23fff'/%3E%3C/svg%3E");
+pointer-events:none;
 }
 
 #senha-atual.destaque{

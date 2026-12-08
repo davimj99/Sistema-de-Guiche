@@ -335,6 +335,24 @@ button:active {
   margin: 12px 0;
 }
 
+/* Decoração visual compartilhada por todos os botões de chamar próxima. */
+.guiche form:first-of-type button {
+  position: relative;
+  padding-right: 62px;
+}
+
+.guiche form:first-of-type button::after {
+  content: "";
+  position: absolute;
+  width: 30px;
+  height: 24px;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-58%) rotate(12deg);
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath fill='%23c62828' d='M13 69 51 9q5-8 12 0l44 60z'/%3E%3Cpath fill='%23fff' d='M13 64h94q12 0 12 12v3q0 11-12 11H13Q1 90 1 79v-3q0-12 12-12'/%3E%3Ccircle cx='65' cy='10' r='10' fill='%23fff'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
 /* ========== ANIMAÇÕES ========== */
 .destaque {
   animation: piscar 1s ease-in-out 4;
